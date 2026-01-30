@@ -1,0 +1,30 @@
+{% extends "nodes/base.html" %}
+{% load static %}
+
+{% block title %}Documents – Nodes{% endblock %}
+
+{% block content %}
+<main class="page document-list-page">
+  <header class="header">
+    <a href="{% url 'home' %}" class="back-link">← Home</a>
+    <h1 class="site-title">Course Editor</h1>
+    <p class="subtitle">Select a document to view its tree</p>
+  </header>
+
+  <ul class="document-list">
+    {% for unit in units %}
+    <li>
+      <a href="{% url 'document_tree' unit_id=unit.id %}" class="document-link">
+        <span class="doc-icon" aria-hidden="true">📄</span>
+        <span class="doc-title">{{ unit.name }}</span>
+        <span class="doc-action">Edit</span>
+      </a>
+    </li>
+    {% empty %}
+    <li class="empty">No units yet. Run <code>python manage.py populate</code>.</li>
+    {% endfor %}
+  </ul>
+
+  <p class="back-hint">Tree view opens with a collapsible hierarchy and an editable detail panel.</p>
+</main>
+{% endblock %}

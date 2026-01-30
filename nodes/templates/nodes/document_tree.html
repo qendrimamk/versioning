@@ -1,0 +1,125 @@
+{% extends "nodes/base.html" %}
+{% load static %}
+
+{% block title %}{{ document.title }} – Tree{% endblock %}
+
+{% block content %}
+<main class="page tree-page">
+  <header class="header">
+    <a href="{% url 'document_list' %}" class="back-link">← Course Editor</a>
+    <h1 class="site-title">{{ document.title }}</h1>
+    <p class="subtitle">{% if is_draft %}Collapsible tree · Click a node to edit · Drag to reorder{% else %}Collapsible tree · Click a node to view (read-only){% endif %}</p>
+  </header>
+
+  {% if is_draft %}
+  <div class="draft-banner" role="status">
+    <span class="draft-banner-text">Draft (not published)</span>
+    <span class="draft-banner-version">Version {{ version.version_number }}</span>
+    <form method="post" action="{% url 'publish_version' unit_id=unit.id %}" class="draft-banner-form">
+      {% csrf_token %}
+      <input type="hidden" name="version_id" value="{{ version.id }}">
+      <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="published-banner" role="status">
+    {% if not has_draft %}
+    <form method="post" action="{% url 'start_new_version' unit_id=unit.id %}" class="draft-banner-form">
+      {% csrf_token %}
+      <input type="hidden" name="source_version_id" value="{{ version.id }}">
+      <button type="submit" class="btn btn-secondary btn-sm">Start new version</button>
+    </form>
+    {% else %}
+    <span class="draft-banner-hint">Publish or delete the current draft to start another.</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="version-list-wrap">
+    <span class="version-list-label">All versions:</span>
+    <ul class="version-list">
+      {% for v in all_versions %}
+      <li class="version-list-item {% if v.id == version.id %}version-list-item--current{% endif %} {% if draft_version and v.id == draft_version.id and version.id == draft_version.id %}version-list-item--draft{% endif %}">
+        <a href="{% url 'document_tree' unit_id=unit.id %}?version={{ v.version_number }}" class="version-list-text">
+          {% if published_version and v.id == published_version.id %}<span class="version-list-dot" title="Currently published">●</span>{% endif %}
+          Version {{ v.version_number }}{% if draft_version and v.id == draft_version.id %} · Draft{% elif v.is_published %} · {% if v.published_at %}{{ v.published_at|date:"M j, Y" }}{% else %}Published{% endif %}{% endif %}
+        </a>
+        <span class="version-list-actions">
+          {% if v.is_published %}
+          <span class="btn btn-sm btn-published" title="Currently published (what students see)">Published</span>
+          {% else %}
+          <form method="post" action="{% url 'publish_version' unit_id=unit.id %}" class="version-form-inline">
+            {% csrf_token %}
+            <input type="hidden" name="version_id" value="{{ v.id }}">
+            <button type="submit" class="btn btn-sm btn-primary">Publish</button>
+          </form>
+          {% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="tree-layout">
+    <aside class="tree-panel">
+      <div class="tree-container" id="tree-container">
+        {# Tree is rendered by JS from tree-data script #}
+      </div>
+    </aside>
+    {{ tree|json_script:"tree-data" }}
+
+    <section class="detail-panel" id="detail-panel">
+      <div class="detail-placeholder" id="detail-placeholder">
+        <p>{% if is_draft %}Click a node to view and edit its title, type, and content.{% else %}Click a node to view its title, type, and content (read-only).{% endif %}</p>
+      </div>
+      <div class="detail-form hidden {% if not is_draft %}detail-form--readonly{% endif %}" id="detail-form">
+        <h2 class="detail-heading">Node details</h2>
+        <form id="node-form">
+          <input type="hidden" id="node-id" name="id">
+          <label for="node-title">Title</label>
+          <input type="text" id="node-title" name="title" required {% if not is_draft %}readonly{% endif %}>
+          <label for="node-type">Type</label>
+          <select id="node-type" name="type" {% if not is_draft %}disabled{% endif %}>
+            <option value="document">document</option>
+            <option value="lesson">lesson</option>
+            <option value="goal">goal</option>
+            <option value="step">step</option>
+          </select>
+          <label for="node-content">Content</label>
+          <textarea id="node-content" name="content" rows="8" {% if not is_draft %}readonly{% endif %}></textarea>
+        </form>
+        <div class="detail-actions">
+          <button type="button" id="btn-delete-node" class="btn btn-danger btn-sm hidden">Delete node (draft)</button>
+        </div>
+        <p class="save-status hidden" id="save-status" aria-live="polite"></p>
+        <p class="form-error hidden" id="form-error"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var reorderedIds = [];
+    try {
+      if ({{ is_draft|yesno:"true,false" }}) {
+        var raw = sessionStorage.getItem("nodesReordered");
+        if (raw) reorderedIds = JSON.parse(raw);
+      } else {
+        sessionStorage.removeItem("nodesReordered");
+      }
+    } catch (e) {}
+    window.NODES = {
+      unitId: {{ unit.id }},
+      apiNodeUrl: "{% url 'api_node_detail' node_id=0 %}".replace('/0/', '/'),
+      apiNodeAddUrl: "{% url 'api_node_add' %}",
+      apiNodeSoftDeleteUrl: "{% url 'api_node_soft_delete' node_id=0 %}",
+      apiReorderUrl: "{% url 'api_node_reorder' unit_id=unit.id %}",
+      csrfToken: "{{ csrf_token }}",
+      isDraft: {{ is_draft|yesno:"true,false" }},
+      reorderedIds: reorderedIds
+    };
+  })();
+</script>
+<script src="{% static 'nodes/js/tree.js' %}"></script>
+{% endblock %}

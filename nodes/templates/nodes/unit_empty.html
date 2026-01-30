@@ -1,0 +1,16 @@
+{% extends "nodes/base.html" %}
+{% load static %}
+
+{% block title %}{{ unit.name }} – No steps{% endblock %}
+
+{% block content %}
+<main class="page unit-empty-page">
+  <header class="header">
+    <a href="{% url 'home' %}" class="back-link">← All units</a>
+    <h1 class="site-title">{{ unit.name }}</h1>
+    <p class="subtitle">This unit has no steps yet.</p>
+  </header>
+  <p class="empty-message">Use <strong>Course Editor</strong> to add lessons, goals, and steps to this document.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary">Back to home</a>
+</main>
+{% endblock %}

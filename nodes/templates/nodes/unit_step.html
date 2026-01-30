@@ -1,0 +1,48 @@
+{% extends "nodes/base.html" %}
+{% load static %}
+
+{% block title %}{{ step.title }} – {{ document.title }}{% endblock %}
+
+{% block content %}
+<main class="page unit-step-page">
+  <header class="unit-step-header">
+    <a href="{% url 'home' %}" class="back-link">← All units</a>
+    <h1 class="unit-step-doc-title">{{ document.title }}</h1>
+    <p class="unit-step-progress">Step {{ step_index|add:1 }} of {{ total_steps }}</p>
+  </header>
+
+  <nav class="unit-step-breadcrumb" aria-label="Content path">
+    <span class="unit-step-breadcrumb-item unit-step-breadcrumb-unit">{{ document.title }}</span>
+    {% if lesson %}
+    <span class="unit-step-breadcrumb-sep">›</span>
+    <span class="unit-step-breadcrumb-item">Lesson {{ lesson_number }}: {{ lesson.title }}</span>
+    {% endif %}
+    {% if goal %}
+    <span class="unit-step-breadcrumb-sep">›</span>
+    <span class="unit-step-breadcrumb-item">Goal {{ goal_number }}: {{ goal.title }}</span>
+    {% endif %}
+    <span class="unit-step-breadcrumb-sep">›</span>
+    <span class="unit-step-breadcrumb-item">Step {{ step_number }}: {{ step.title }}</span>
+  </nav>
+
+  <article class="unit-step-card">
+    <h2 class="unit-step-title">Step {{ step_number }}: {{ step.title }}</h2>
+    <div class="unit-step-content">
+      {{ step.content|linebreaks }}
+    </div>
+  </article>
+
+  <nav class="unit-step-nav" aria-label="Step navigation">
+    {% if prev_index is not None %}
+    <a href="{% url 'unit_step' unit_id=unit.id step_index=prev_index %}" class="btn btn-secondary">← Previous</a>
+    {% else %}
+    <span class="btn btn-secondary btn--disabled">← Previous</span>
+    {% endif %}
+    {% if next_index is not None %}
+    <a href="{% url 'unit_step' unit_id=unit.id step_index=next_index %}" class="btn btn-primary">Next →</a>
+    {% else %}
+    <a href="{% url 'home' %}" class="btn btn-primary">Finish unit</a>
+    {% endif %}
+  </nav>
+</main>
+{% endblock %}

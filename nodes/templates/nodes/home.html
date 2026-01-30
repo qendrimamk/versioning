@@ -1,0 +1,57 @@
+{% extends "nodes/base.html" %}
+{% load static %}
+
+{% block title %}Home – Units & Course Editor{% endblock %}
+
+{% block content %}
+<main class="page home-page">
+  <header class="header">
+    <h1 class="site-title">Learning Platform</h1>
+    <p class="subtitle">Choose a tab to get started</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <a href="#units" class="tab tab--active" role="tab" id="tab-units" aria-selected="true">Units</a>
+    <a href="#editor" class="tab" role="tab" id="tab-editor" aria-selected="false">Course Editor</a>
+  </div>
+
+  <div class="tab-panels">
+    <section class="tab-panel tab-panel--active" id="panel-units" role="tabpanel" aria-labelledby="tab-units">
+      <h2 class="tab-panel-title">Units</h2>
+      <p class="tab-panel-desc">Choose a unit to start learning. You’ll go through the content step by step.</p>
+      <ul class="unit-list">
+        {% for unit in units %}
+        <li>
+          <a href="{% url 'unit_learn' unit_id=unit.id %}" class="unit-link">
+            <span class="unit-icon" aria-hidden="true">📖</span>
+            <span class="unit-title">{{ unit.name }}</span>
+            <span class="unit-action">Start</span>
+          </a>
+        </li>
+        {% empty %}
+        <li class="empty">No units yet. Run <code>python manage.py populate</code> or use Course Editor to add content.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="tab-panel" id="panel-editor" role="tabpanel" aria-labelledby="tab-editor">
+      <h2 class="tab-panel-title">Course Editor</h2>
+      <p class="tab-panel-desc">Edit documents, lessons, goals, and steps.</p>
+      <ul class="document-list">
+        {% for unit in units %}
+        <li>
+          <a href="{% url 'document_tree' unit_id=unit.id %}" class="document-link">
+            <span class="doc-icon" aria-hidden="true">📄</span>
+            <span class="doc-title">{{ unit.name }}</span>
+            <span class="doc-action">Edit</span>
+          </a>
+        </li>
+        {% empty %}
+        <li class="empty">No units yet. Run <code>python manage.py populate</code>.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</main>
+<script src="{% static 'nodes/js/tabs.js' %}"></script>
+{% endblock %}
